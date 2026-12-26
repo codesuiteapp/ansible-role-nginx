@@ -37,9 +37,9 @@ portainer_url: "http://localhost:9000/portainer"
 portainer_domain: "portainer.sto-devops.koscom.co.kr"
 
 use_jenkins: false
-jenkins_port: 9753
+jenkins_port: 9876
 redirect_jenkins_port: 8443
-jenkins_url: "http://localhost:{{ jenkins_port }}/jenkins"
+jenkins_url: "http://{{ jenkins_backend_host }}:{{ jenkins_port }}/jenkins"
 redirect_jenkins_url: "http://cicd.sto-devops.koscom.co.kr:8080"
 
 use_batch: false
@@ -85,3 +85,6 @@ create_user: false
 adm_user: "appadm"
 adm_group: "appadm"
 adm_uid: "1000"
+
+domain_name: "_"
+jenkins_backend_host: host.docker.internal

@@ -466,3 +466,9 @@ lsof -i :8080
 ## 감사의 말
 
 이 Role을 개발하는 데 도움을 주신 모든 기여자분들께 감사드립니다.
+
+## Deployment notes
+
+Set domain_name for the default virtual host. With use_jenkins, jenkins_backend_host defaults to host.docker.internal on published port 9876. Override jenkins_url for other topologies. Publish NPM separately on 18080 and 18443.
+
+Requires community.docker >= 3.6 and the Docker Compose v2 CLI plugin. The module uses Docker CLI discovery instead of docker_compose_bin. Provision the external network first if use_dkr_net is enabled. The role reconciles the project without running compose down.
