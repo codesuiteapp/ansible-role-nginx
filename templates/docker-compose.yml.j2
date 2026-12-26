@@ -21,9 +21,9 @@ services:
       - "host.docker.internal:host-gateway"
 {% endif %}
 {% if use_extra_hosts %}
-    {% for host in extra_hosts %}
+{% for host in extra_hosts %}
       - {{ host }}
-    {% endfor %}
+{% endfor %}
 {% endif %}
 {% endif %}
 {% if use_dkr_net %}
