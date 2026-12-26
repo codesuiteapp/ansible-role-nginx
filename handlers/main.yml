@@ -1,15 +1,10 @@
+---
 - name: Start nginx
-  ansible.builtin.command: "{{ docker_compose_bin }} up --detach"
-  args:
-    chdir: "{{ nginx_home }}"
-  register: result
-  changed_when: result.changed
+  community.docker.docker_compose_v2:
+    project_src: "{{ nginx_home }}"
+    state: present
 
 - name: Restart nginx
-  ansible.builtin.shell:
-    "{{ docker_compose_bin }} down; {{ docker_compose_bin }} up --detach"
-  args:
-    chdir: "{{ nginx_home }}"
-  register: result
-  changed_when: result.changed
-  ignore_errors: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ nginx_home }}"
+    state: restarted

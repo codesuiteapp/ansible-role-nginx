@@ -19,6 +19,7 @@
     mode: '0644'
     owner: "{{ adm_user }}"
     group: "{{ adm_group }}"
+  register: nginx_static
   loop:
     - { src: 'conf', dest: '{{ nginx_home }}' }
     - { src: 'cert', dest: '{{ nginx_home }}' }
@@ -30,15 +31,24 @@
     dest: "{{ item.dest }}"
     owner: "{{ adm_user }}"
     group: "{{ adm_group }}"
-    mode: '0644'
-    backup: true
+    mode: "{{ '0600' if item.src in ['.env.j2', 'docker-compose.yml.j2', 'settings.xml.j2'] else '0644' }}"
+    backup: false
+  diff: false
   loop:
     - { src: '.env.j2', dest: '{{ nginx_home }}/.env' }
     - { src: 'docker-compose.yml.j2', dest: '{{ nginx_home }}/docker-compose.yml' }
     - { src: 'default.conf.j2', dest: '{{ nginx_conf }}/sites-enabled/default.conf' }
+  register: nginx_files
 
-- name: Restart nginx
-  ansible.builtin.systemd:
-    name: nginx
-    state: restarted
-  become: true
+- name: Validate Nginx configuration before applying it
+  ansible.builtin.command:
+    argv: [docker, compose, run, --rm, --no-deps, "nginx-{{ env }}", nginx, -t]
+    chdir: "{{ nginx_home }}"
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Ensure nginx is running and apply changed configuration
+  community.docker.docker_compose_v2:
+    project_src: "{{ nginx_home }}"
+    state: present
+    recreate: "{{ 'always' if (nginx_files.changed or nginx_static.changed) else 'auto' }}"

@@ -6,7 +6,7 @@ services:
     environment:
       - TZ=Asia/Seoul
     ports:
-      - "{{ nginx_http_port }}:8080"
+      - "{{ nginx_http_port }}:{{ nginx_http_port }}"
       - "{{ nginx_https_port }}:8443"
     volumes:
       - {{ nginx_home }}/cert:/app/nginx/cert
@@ -15,11 +15,16 @@ services:
       - {{ nginx_home }}/conf/sites-enabled:/etc/nginx/conf.d
       - {{ nginx_logs }}:/var/log/nginx
     restart: unless-stopped
-{% if use_extra_hosts %}
+{% if use_extra_hosts or (use_jenkins and jenkins_backend_host == 'host.docker.internal') %}
     extra_hosts:
+{% if use_jenkins and jenkins_backend_host == 'host.docker.internal' %}
+      - "host.docker.internal:host-gateway"
+{% endif %}
+{% if use_extra_hosts %}
     {% for host in extra_hosts %}
-    - {{ host }}
+      - {{ host }}
     {% endfor %}
+{% endif %}
 {% endif %}
 {% if use_dkr_net %}
     networks:
